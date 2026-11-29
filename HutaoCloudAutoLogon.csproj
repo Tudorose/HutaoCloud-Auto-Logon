@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 胡桃工具箱 Snap.Hutao.Remastered 是自包含的 .NET 11 应用，插件必须以 net11.0 为目标 -->
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>HutaoCloudAutoLogon</AssemblyName>
+    <RootNamespace>HutaoCloudAutoLogon</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>1.0.0</Version>
+    <Deterministic>true</Deterministic>
+    <!-- 胡桃工具箱安装目录（含 Snap.Hutao.Remastered.dll）。插件只在编译期引用宿主自带程序集，不复制到输出。 -->
+    <HutaoInstallDir Condition="'$(HutaoInstallDir)' == ''">C:\Program Files\Snap.Hutao.Remastered</HutaoInstallDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 该包只含 build/Snap.Hutao.Plugin.SDK.targets：Build 结束后自动把 DLL + manifest.json + icon.png 打成 .hutao -->
+    <PackageReference Include="Snap.Hutao.Plugin.SDK" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 宿主程序集：HutaoPlugin / PluginSetting<T> / HutaoUserOptions / InfoBarMessage / IMessenger / PluginSettingPage -->
+    <Reference Include="Snap.Hutao.Remastered">
+      <HintPath>$(HutaoInstallDir)\Snap.Hutao.Remastered.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="CommunityToolkit.Mvvm">
+      <HintPath>$(HutaoInstallDir)\CommunityToolkit.Mvvm.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 宿主自带的 WinUI 3 投影与 Harmony：用于给设置页的密码项换成 PasswordBox + “显示密码”复选框 -->
+    <Reference Include="Microsoft.WinUI">
+      <HintPath>$(HutaoInstallDir)\Microsoft.WinUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Windows.SDK.NET">
+      <HintPath>$(HutaoInstallDir)\Microsoft.Windows.SDK.NET.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="WinRT.Runtime">
+      <HintPath>$(HutaoInstallDir)\WinRT.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(HutaoInstallDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 开发自检工具是独立项目，不参与插件编译与打包 -->
+    <Compile Remove="tools\**\*" />
+    <EmbeddedResource Remove="tools\**\*" />
+    <None Remove="tools\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

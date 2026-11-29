@@ -1,0 +1,13 @@
+# 构建产物
+bin/
+obj/
+.hutao
+*.hutao
+*.user
+*.suo
+.vs/
+.idea/
+
+# 自检工具的构建产物
+tools/**/bin/
+tools/**/obj/
