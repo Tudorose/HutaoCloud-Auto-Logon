@@ -1,5 +1,8 @@
 # 胡桃云自动登录 · HutaoCloudAutoLogon
 
+A Snap Hutao (胡桃工具箱) plugin that automatically logs you into your **Hutao Cloud account** on startup, using the account and password saved in the plugin settings page.
+
+> 一个为 [Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered)（胡桃工具箱）编写的插件：**工具箱启动后，若胡桃云账号处于未登录状态，自动使用插件设置页中保存的账号与密码完成登录**。
 [胡桃工具箱 Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) 的插件：**胡桃工具箱启动后，若胡桃云账号处于未登录状态，自动使用插件设置页中保存的账号与密码完成登录。**
 
 ## 功能
@@ -76,3 +79,6 @@ scripts/install.ps1               构建并安装到胡桃插件目录
 - 设置页在插件启用之前就已打开时，需要重新进入设置页才能看到密码框。
 - 宿主更新若改变设置页结构，密码框定制会自动失效（退回普通文本框），自动登录功能不受影响。
 - 宿主的设置页把密码保存为字符串设置，所以「保存」后的约 1 秒内设置文件中会短暂存在明文，这是宿主设计决定的，无法由插件完全避免。
+## License
+
+[MIT](./LICENSE)
