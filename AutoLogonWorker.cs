@@ -266,7 +266,7 @@ internal sealed class AutoLogonWorker
             if (!storeFailureReported)
             {
                 storeFailureReported = true;
-                messenger.Send(InfoBarMessage.Error(Title, "无法写入 Windows 凭据管理器，密码尚未保存，请重新保存一次。"));
+                messenger.Send(InfoBarMessage.Error(Title, $"无法写入 Windows 凭据管理器（错误码 0x{SecretStore.LastWriteError:X8}），密码尚未保存，请重新保存一次。"));
             }
 
             return SecretChange.None;

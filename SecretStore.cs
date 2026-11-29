@@ -65,18 +65,25 @@ internal static class SecretStore
         }
     }
 
+    /// <summary>最近一次写入失败的 Win32 错误码；成功时为 0。用于宿主 InfoBar 诊断。</summary>
+    public static int LastWriteError { get; private set; }
+
     public static bool TrySet(string secret)
     {
+        LastWriteError = 0;
+
         byte[] blob = Encoding.UTF8.GetBytes(secret);
         if (blob.Length > MaximumBlobSize)
         {
+            LastWriteError = unchecked((int)0x80070057); // E_INVALIDARG
             return false;
         }
 
-        nint targetName = Marshal.StringToHGlobalUni(TargetName);
-        nint userName = Marshal.StringToHGlobalUni(UserName);
-        nint comment = Marshal.StringToHGlobalUni(Comment);
-        nint blobPointer = Marshal.AllocHGlobal(blob.Length == 0 ? 1 : blob.Length);
+        // 统一使用 HGlobal 分配，避免 StringToHGlobalUni/FreeCoTaskMem 混用导致堆损坏。
+        nint targetName = AllocateUnicodeString(TargetName);
+        nint userName = AllocateUnicodeString(UserName);
+        nint comment = AllocateUnicodeString(Comment);
+        nint blobPointer = blob.Length == 0 ? 0 : Marshal.AllocHGlobal(blob.Length);
 
         try
         {
@@ -91,24 +98,56 @@ internal static class SecretStore
                 TargetName = targetName,
                 Comment = comment,
                 CredentialBlobSize = (uint)blob.Length,
-                CredentialBlob = blob.Length == 0 ? 0 : blobPointer,
+                CredentialBlob = blobPointer,
                 Persist = CredPersistLocalMachine,
                 UserName = userName,
             };
 
-            return CredWrite(ref credential, 0);
+            if (!CredWrite(ref credential, 0))
+            {
+                LastWriteError = Marshal.GetLastWin32Error();
+                return false;
+            }
+
+            return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            LastWriteError = ex.HResult;
             return false;
         }
         finally
         {
-            Marshal.FreeHGlobal(blobPointer);
-            Marshal.FreeCoTaskMem(comment);
-            Marshal.FreeCoTaskMem(targetName);
-            Marshal.FreeCoTaskMem(userName);
+            if (blobPointer != 0)
+            {
+                Marshal.FreeHGlobal(blobPointer);
+            }
+
+            Marshal.FreeHGlobal(comment);
+            Marshal.FreeHGlobal(targetName);
+            Marshal.FreeHGlobal(userName);
             Array.Clear(blob);
+        }
+    }
+
+    private static nint AllocateUnicodeString(string value)
+    {
+        char[] chars = value.ToCharArray();
+        nint pointer = Marshal.AllocHGlobal((chars.Length + 1) * sizeof(char));
+        try
+        {
+            Marshal.Copy(chars, 0, pointer, chars.Length);
+            Marshal.WriteInt16(pointer, chars.Length * sizeof(char), 0);
+            return pointer;
+        }
+        catch
+        {
+            Marshal.FreeHGlobal(pointer);
+            throw;
+        }
+        finally
+        {
+            Array.Clear(chars);
         }
     }
 
