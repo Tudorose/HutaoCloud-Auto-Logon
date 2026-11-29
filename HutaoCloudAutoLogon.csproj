@@ -53,13 +53,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 开发自检工具是独立项目，不参与插件编译与打包 -->
-    <Compile Remove="tools\**\*" />
-    <EmbeddedResource Remove="tools\**\*" />
-    <None Remove="tools\**\*" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Include="icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
