@@ -3,7 +3,6 @@
 A Snap Hutao (胡桃工具箱) plugin that automatically logs you into your **Hutao Cloud account** on startup, using the account and password saved in the plugin settings page.
 
 > 一个为 [Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered)（胡桃工具箱）编写的插件：**工具箱启动后，若胡桃云账号处于未登录状态，自动使用插件设置页中保存的账号与密码完成登录**。
-[胡桃工具箱 Snap.Hutao.Remastered](https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered) 的插件：**胡桃工具箱启动后，若胡桃云账号处于未登录状态，自动使用插件设置页中保存的账号与密码完成登录。**
 
 ## 功能
 
