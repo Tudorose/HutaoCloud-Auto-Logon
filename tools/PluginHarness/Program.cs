@@ -100,6 +100,10 @@ internal static class Program
         Thread.Sleep(3000);
         string? secret = SecretStore(assembly, "TryGet") as string;
         Check("plaintext password moved into Windows Credential Manager", secret == "P@ss-明文-测试");
+        bool exists = (bool)SecretStore(assembly, "Exists")!;
+        int writeError = (int)(assembly.GetType("HutaoCloudAutoLogon.SecretStore")!.GetProperty("LastWriteError", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(null)!);
+        Check("credential store reports the entry exists", exists);
+        Check("credential write returned no Win32 error", writeError == 0);
         Check("setting value replaced by placeholder", pluginService.Settings.Store["密码"] is Placeholder);
         Check("no credential-store error reported", !messages.Any(m => m.Contains("凭据管理器", StringComparison.Ordinal)));
         Console.WriteLine("      InfoBar messages: " + (messages.Count == 0 ? "(none)" : string.Join(" / ", messages)));
