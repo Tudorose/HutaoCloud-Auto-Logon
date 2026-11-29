@@ -19,7 +19,6 @@ internal sealed class AutoLogonWorker
 {
     public const string AccountSettingName = "账号";
     public const string PasswordSettingName = "密码";
-    public const string AutoLogonSettingName = "自动登录";
 
     /// <summary>设置页里表示“密码已受保护保存”的占位符。</summary>
     public const string PasswordPlaceholder = "••••••••";
@@ -37,9 +36,6 @@ internal sealed class AutoLogonWorker
         "胡桃云账号：注册胡桃通行证（Snap Hutao Passport）时使用的邮箱或用户名";
 
     private const string PasswordDescription = PrivacyNotice + "\r\n" + PasswordUsageHint;
-
-    private const string AutoLogonDescription =
-        "胡桃工具箱启动后，若处于未登录状态，自动使用上方保存的账号与密码登录胡桃云。已登录时不会重复登录，也不会切换当前账号。";
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
 
@@ -64,7 +60,6 @@ internal sealed class AutoLogonWorker
 
     private PluginSetting<string> accountSetting = null!;
     private PluginSetting<string> passwordSetting = null!;
-    private PluginSetting<bool> autoLogonSetting = null!;
 
     private CancellationTokenSource? cancellation;
     private Task? loop;
@@ -82,16 +77,14 @@ internal sealed class AutoLogonWorker
             ?? throw new InvalidOperationException("HutaoUserOptions is not available from the host service provider.");
     }
 
-    /// <summary>在宿主的插件设置页注册三个设置项，注册顺序即页面上的显示顺序。</summary>
+    /// <summary>在宿主的插件设置页注册“账号”和“密码”两个设置项，注册顺序即页面上的显示顺序。</summary>
     public void RegisterSettings()
     {
         accountSetting = new PluginSetting<string>(pluginService, AccountSettingName, string.Empty);
         passwordSetting = new PluginSetting<string>(pluginService, PasswordSettingName, string.Empty);
-        autoLogonSetting = new PluginSetting<bool>(pluginService, AutoLogonSettingName, true);
 
         accountSetting.Register(pluginId, AccountDescription);
         passwordSetting.Register(pluginId, PasswordDescription);
-        autoLogonSetting.Register(pluginId, AutoLogonDescription);
     }
 
     /// <summary>启动后台循环。可重复调用：宿主在已加载的插件上再次启用时只触发 OnEnable，不会再次 OnLoad。</summary>
@@ -153,7 +146,6 @@ internal sealed class AutoLogonWorker
         using PeriodicTimer timer = new(PollInterval);
 
         bool firstTick = true;
-        bool autoLogonBefore = false;
         bool retryPending = false;
         int retryIndex = 0;
         DateTimeOffset retryAt = default;
@@ -177,12 +169,11 @@ internal sealed class AutoLogonWorker
                 // 1. 守护密码：把设置页里新保存的明文密码转入凭据管理器。
                 SecretChange change = await ProtectPasswordAsync(token).ConfigureAwait(false);
 
-                bool autoLogon = autoLogonSetting.Value;
                 string account = accountSetting.Value?.Trim() ?? string.Empty;
                 bool credentialsReady = account.Length > 0 && change is not SecretChange.None;
 
-                // 2. 新保存的凭据、关闭自动登录或账号被清空，都会取消尚未执行的重试。
-                if (change == SecretChange.Stored || !autoLogon || !credentialsReady)
+                // 2. 新保存的凭据或账号被清空，都会取消尚未执行的重试。
+                if (change == SecretChange.Stored || !credentialsReady)
                 {
                     retryPending = false;
                     retryIndex = 0;
@@ -190,14 +181,11 @@ internal sealed class AutoLogonWorker
 
                 bool due = firstTick
                     || change == SecretChange.Stored
-                    || (autoLogon && !autoLogonBefore)
                     || (retryPending && DateTimeOffset.UtcNow >= retryAt);
 
                 bool firstAttempt = firstTick;
                 firstTick = false;
-                autoLogonBefore = autoLogon;
-
-                if (!autoLogon || !credentialsReady || !due)
+                if (!credentialsReady || !due)
                 {
                     continue;
                 }

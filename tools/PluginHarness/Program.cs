@@ -75,7 +75,7 @@ internal static class Program
             type == typeof(IPluginService) ? pluginService :
             type == typeof(IMessenger) ? messenger :
             type == typeof(HutaoUserOptions) ? userOptions : null)));
-        Check("settings registered in page order", string.Join("|", pluginService.Settings.Order) is "账号|密码|自动登录");
+        Check("settings are exactly account + password, in page order", string.Join("|", pluginService.Settings.Order) is "账号|密码");
         Check("password description carries the required notice",
             pluginService.Settings.Descriptions["密码"].Contains("数据直传胡桃云，本插件不收集劫持任何数据，不会泄露到第三方", StringComparison.Ordinal));
 
