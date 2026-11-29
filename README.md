@@ -82,7 +82,7 @@ scripts/install.ps1               构建并安装到胡桃插件目录
 `tools\PluginHarness` 在宿主进程之外复现宿主的加载流程：解包 `.hutao` → 用宿主自己的 `PluginAssemblyLoadContext` 加载 → 查找 `[PluginMain]` 类型 → 无参构造 → `OnLoad` / `OnEnable` / `OnDisable`，并检查 Harmony 补丁的打上与卸除、密码从设置转入凭据管理器、卸载时删除凭据。它只验证“能否加载、逻辑是否按预期运转”，不渲染界面，也不触发真实登录。
 
 ```powershell
-dotnet run --project tools\PluginHarness -c Release -- bin\Release\HutaoCloudAutoLogon.hutao "$env\TEMP\hutao-harness"
+dotnet run --project tools\PluginHarness -c Release -- bin\Release\HutaoCloudAutoLogon.hutao "$env:TEMP\hutao-harness"
 ```
 
 最后一次运行：全部检查通过。
