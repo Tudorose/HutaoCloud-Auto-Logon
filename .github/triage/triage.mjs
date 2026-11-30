@@ -407,8 +407,10 @@ export async function callLLM(messages, { baseUrl, apiKey, model, hint = '' }) {
         (hint ? `\n${hint}` : ''),
     );
   }
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('LLM 返回空内容');
+  // 推理型模型（如 glm-4.6v）会把思考过程放在 reasoning_content，正文 content 仍为最终答案
+  const message = data?.choices?.[0]?.message;
+  const content = typeof message?.content === 'string' ? message.content : (message?.reasoning_content || '');
+  if (!content.trim()) throw new Error('LLM 返回空内容');
   return content;
 }
 
