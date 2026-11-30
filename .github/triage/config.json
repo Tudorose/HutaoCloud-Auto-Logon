@@ -1,0 +1,41 @@
+{
+  "language": "zh-CN",
+  "disclaimer": "> *本评论由 AI 在 triage（问题分诊）过程中自动生成。*",
+  "repoSummary": "HutaoCloud-Auto-Logon 是 Snap.Hutao.Remastered（胡桃工具箱）插件：启动后若胡桃云（Hutao Cloud）账号未登录，自动使用插件设置页保存的账号与密码登录。密码经 DPAPI 加密存于 Windows 凭据管理器（HutaoCloudAutoLogon/SnapHutaoCloud.Password），登录走胡桃官方 HutaoPassportClient 的 RSA 加密路径，失败按 15/45/120 秒重试；设置页用 Harmony 注入密码控件（SettingsPageCustomizer.cs）。",
+  "domainTerms": {
+    "自动登录 / 启动登录": "核心功能；启动后未登录时自动登录，已登录时不重复登录、不切换账号",
+    "密码被拒 / 登录失败(凭据错误)": "密码错误时不重试、发通知；属配置或账号问题，判 needs-info 并给核对步骤",
+    "网络失败 / 重试(15s/45s/120s)": "网络异常按固定间隔自动重试；偶发失败属网络问题",
+    "凭据管理器 / DPAPI / 凭据残留": "密码存储位置 HutaoCloudAutoLogon/SnapHutaoCloud.Password；卸载钩子删除",
+    "禁用状态下保存的密码不生效": "已知限制：插件禁用时保存的密码不会转移，需在启用状态保存",
+    "手动退出后本次不再登录": "已知行为：退出后需重启/重启用/重新保存才再登录",
+    "手动登录 / 登录按钮冲突": "插件与手动登录并发属竞态；偶发重复提示可判 needs-info",
+    "Harmony / 设置页注入": "设置页密码控件由 Harmony 在 LoadingOver 注入；注入失败通常与宿主版本相关"
+  },
+  "knownLimitations": [
+    "插件禁用期间保存的密码不会被转移到凭据管理器，需在启用状态保存",
+    "手动退出登录后，插件不会在本次运行中重新登录（下次启动/重启用/重新保存才恢复）",
+    "已登录状态下插件不会重复登录、不会切换账号",
+    "密码被拒绝（凭据错误）不会自动重试，这是有意设计"
+  ],
+  "labels": {
+    "category": { "bug": "bug", "enhancement": "enhancement" },
+    "state": ["needs-triage", "needs-info", "ready-for-agent", "ready-for-human", "wontfix"],
+    "extra": ["question", "duplicate", "documentation", "invalid"]
+  },
+  "labelColors": {
+    "needs-triage": "fbca04",
+    "needs-info": "d4c5f9",
+    "ready-for-agent": "0e8a16",
+    "ready-for-human": "1d76db",
+    "wontfix": "ffffff"
+  },
+  "coreFiles": ["README.md", "HutaoCloudAutoLogonPlugin.cs", "AutoLogonWorker.cs", "SecretStore.cs", "SettingsPageCustomizer.cs", "manifest.json"],
+  "skipLogins": ["github-actions[bot]", "dependabot[bot]"],
+  "maxContextChars": 24000,
+  "maxDiffChars": 16000,
+  "maxCommentChars": 6000,
+  "maxSweep": 8,
+  "autoApply": true,
+  "autoCloseWontfix": false
+}
