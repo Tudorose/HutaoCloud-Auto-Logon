@@ -8,6 +8,7 @@ name: Issue Agent
 #   publish  : holds a short-lived GitHub App write token, NEVER executes target code
 #
 # Stages exchange artifacts only (task id, patch sha, test report). The
+# (content-identical re-push to force GitHub Actions workflow re-registration.)
 # target repository hosts only this file; the agent code is checked out from
 # the pinned private central repository.
 
