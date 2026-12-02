@@ -56,6 +56,7 @@ models:
     - "${FALLBACK_MODEL_2}"
 
 limits:
+  max_repo_daily_calls: 800
   max_model_calls: 12
   max_tool_rounds: 10
   max_repair_iterations: 3
