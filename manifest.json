@@ -3,9 +3,11 @@
   "id": "HutaoCloudAutoLogon",
   "version": {
     "major": 1,
-    "minor": 0,
+    "minor": 1,
     "patch": 0
   },
   "author": ["AzhC"],
-  "description": "胡桃工具箱启动后，使用插件设置中保存的账号与密码（密码由 Windows 凭据管理器加密保管）自动登录胡桃云账号。启用插件即开启自动登录，禁用插件即停止。"
+  "description": "胡桃工具箱启动后，使用插件设置中保存的账号与密码（密码由 Windows 凭据管理器加密保管）自动登录胡桃云账号。启用插件即开启自动登录，禁用插件即停止。",
+  "homepage": "https://github.com/AzhC/HutaoCloudAutoLogon",
+  "category": "utility"
 }
