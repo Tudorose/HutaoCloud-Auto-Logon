@@ -66,6 +66,10 @@ internal sealed class AutoLogonWorker
     private bool storeFailureReported;
     private string? lastReportedError;
 
+    // 守护密码的状态缓存：设置值未变化时不访问凭据管理器（见 ProtectPasswordAsync）。
+    private string? lastRawPassword;
+    private SecretChange lastSecretChange;
+
     public AutoLogonWorker(IServiceProvider serviceProvider, IPluginService pluginService, string pluginId)
     {
         this.pluginService = pluginService;
@@ -214,6 +218,7 @@ internal sealed class AutoLogonWorker
                         break;
 
                     case AttemptOutcome.TransportFailed:
+                        retryPending = false;
                         messenger.Send(InfoBarMessage.Warning(Title, "网络请求失败，已停止自动重试。网络恢复后，重新启用插件或在设置中重新保存一次账号即可再次尝试。"));
                         break;
 
@@ -248,33 +253,49 @@ internal sealed class AutoLogonWorker
 
         string raw = await settingService.GetSettingAsync<string>(pluginId, PasswordSettingName, string.Empty).ConfigureAwait(false) ?? string.Empty;
 
+        // 设置值未变化时短路返回：设置读取命中宿主内存缓存，凭据管理器只在值发生转移时访问，
+        // 后台循环因此不再每秒轮询 CredRead/CredFree。
+        if (string.Equals(raw, lastRawPassword, StringComparison.Ordinal))
+        {
+            return lastSecretChange;
+        }
+
         if (raw.Length == 0)
         {
             // 用户清空了密码框（或点击了“重置”）：一并删除已保存的密码。
+            lastRawPassword = raw;
+            lastSecretChange = SecretChange.None;
             SecretStore.TryDelete();
-            return SecretChange.None;
         }
-
-        if (string.Equals(raw, PasswordPlaceholder, StringComparison.Ordinal))
+        else if (string.Equals(raw, PasswordPlaceholder, StringComparison.Ordinal))
         {
-            return SecretStore.Exists() ? SecretChange.Unchanged : SecretChange.None;
+            lastRawPassword = raw;
+            lastSecretChange = SecretStore.Exists() ? SecretChange.Unchanged : SecretChange.None;
         }
-
-        // 设置里出现了新的明文密码。
-        if (!SecretStore.TrySet(raw))
+        else
         {
-            if (!storeFailureReported)
+            // 设置里出现了新的明文密码。写入失败时不更新 lastRawPassword，下一秒自动重试。
+            if (!SecretStore.TrySet(raw))
             {
-                storeFailureReported = true;
-                messenger.Send(InfoBarMessage.Error(Title, $"无法写入 Windows 凭据管理器（错误码 0x{SecretStore.LastWriteError:X8}），密码尚未保存，请重新保存一次。"));
+                if (!storeFailureReported)
+                {
+                    storeFailureReported = true;
+                    messenger.Send(InfoBarMessage.Error(Title, $"无法写入 Windows 凭据管理器（错误码 0x{SecretStore.LastWriteError:X8}），密码尚未保存，正在自动重试。"));
+                }
+
+                return SecretChange.None;
             }
 
-            return SecretChange.None;
+            storeFailureReported = false;
+            passwordSetting.Value = PasswordPlaceholder;
+
+            // 记住的是本次处理的明文；占位符写回是 fire-and-forget，缓存追赶后只产生一次转移。
+            lastRawPassword = raw;
+            lastSecretChange = SecretChange.Unchanged;
+            return SecretChange.Stored;
         }
 
-        storeFailureReported = false;
-        passwordSetting.Value = PasswordPlaceholder;
-        return SecretChange.Stored;
+        return lastSecretChange;
     }
 
     private async Task<AttemptOutcome> AttemptAsync(string account, CancellationToken token)
